@@ -1,0 +1,16 @@
+### 密鸽 Pigeon 使用手册
+
+- [首页与模式选型](Home)
+- [1. 安装与第一次启动](01-Quick-Start)
+- [2. 独立房间部署与加入](02-Independent-Room-Deploy)
+- [3. 经典中继与多群组](03-Classic-Relay)
+- [4. 离线密文与加密文件](04-Offline-Ciphertext-And-Files)
+- [5. 锁屏、数据保护与核验](05-Security-And-Data-Protection)
+- [6. 备份迁移与常见问题](06-Backup-Restore-And-FAQ)
+
+---
+
+### 快捷入口
+
+- [下载全平台客户端](https://github.com/EventHorizonXT/pigeon/releases/latest)
+- [项目主页与一键部署](https://github.com/EventHorizonXT/pigeon)
