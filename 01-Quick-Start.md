@@ -13,9 +13,9 @@
 | **Windows 10/11** | `Pigeon_..._windows_x64_setup.exe` 或 `.msi` | 双击安装即可。若弹出 SmartScreen 提示，点「更多信息 → 仍要运行」。 |
 | **macOS 13+** | `Pigeon_..._macos_arm64.dmg`（M 系列芯片）<br>`Pigeon_..._macos_universal.dmg`（通用版） | 打开 `.dmg` 将 **Pigeon** 拖进「应用程序」。当前为未公证测试构建，首次打开若提示“无法验证开发者”，请在终端运行 `xattr -cr /Applications/Pigeon.app`，或在「系统设置 → 隐私与安全性」中点击「仍要打开」。 |
 | **Linux (x64)** | `.deb` / `.rpm` / `.AppImage` | Ubuntu/Debian 用 `sudo apt install ./Pigeon_*.deb`；通用版给 `.AppImage` 加执行权限后直接双击运行。 |
-| **Android** | `Pigeon_..._android_arm64.apk` | 下载后在手机上直接安装（首次需允许“安装未知应用”）。 |
-| **iOS 16.4+** | `Pigeon_..._ios_arm64_unsigned.ipa` | 未签名包，可用 AltStore、Sideloadly 或 Xcode 个人 Apple ID 免费重签安装到真机。 |
-| **鸿蒙 HarmonyOS** | `Pigeon_..._harmony_project.zip` | 解压后用 DevEco Studio 打开 `harmony/` 目录，一键构建并安装 `.hap`。 |
+| **Android** | `Pigeon_..._android_arm64.apk` | 下载后在手机上直接安装（首次需允许“安装未知应用”）。`v26.12.20` 起已同步暖纸陶土橙信封小鸽图标，并支持原生分层返回手势。 |
+| **iOS 16.4+** | `Pigeon_..._ios_arm64_unsigned.ipa` | 未签名包，可用 AltStore、Sideloadly 或 Xcode 个人 Apple ID 免费重签安装到真机（`v26.12.20` 已同步信封小鸽图标）。 |
+| **鸿蒙 HarmonyOS** | `Pigeon_..._harmony_project.zip` | 解压后用 DevEco Studio 打开 `harmony/` 目录，一键构建并安装 `.hap`（支持系统返回键逐层回退）。 |
 | **网页 / PWA** | `Pigeon_..._web_pwa.zip` | 任意静态托管打开即可使用，支持添加到主屏幕与离线冷启动（数据保存在本机浏览器的 IndexedDB）。 |
 
 > **小提示**：所有平台的加密协议完全互通。你可以用手机 Android/iOS 和朋友的电脑 Windows/macOS 无缝聊天、互传加密文件。
@@ -53,18 +53,24 @@
 
 ### 中间会话区
 - **搜索框**：按联系人名字、群名、独立房间名称或房间地址快速搜索。
-- **「新建群组」按钮**：连接 **[经典中继](03-Classic-Relay)** 后，用来在经典中继上创建群聊。
 - **会话列表**：每条会话下方都有一个小圆点和线路标签：
   - `CF 实时`：通过你部署的 Cloudflare Workers 实时收发；
   - `Vercel 同步`：通过你部署的 Vercel 节点同步收发；
   - `经典中继`：通过自建 `pigeon-relay` 收发；
   - `离线密文`：不经过服务器，靠复制粘贴密文块或离线文件收发。
 
-### 底部 4 个核心操作按钮
+### 底部 4 个核心操作入口
 1. **「加入房间」**：别人发给你 `pigeon://room?...` 邀请链接或房间网址时，点这里加入。
-2. **「部署节点」**：内置 4 步向导，带你 1 分钟免费部署一个属于自己的 Cloudflare Workers 或 Vercel 房间。
+2. **「新建房间」**（统一创建入口）：点击后会按你的中继连接状态自动定位到对应页签，随时可自由切换且保留草稿：
+   - **「部署独立房间」**：内置 4 步向导，带你 1 分钟免费部署 Cloudflare Workers 或 Vercel 专属私聊/群聊；
+   - **「经典中继群聊」**：连上 **[经典中继](03-Classic-Relay)** 后，在这里直接勾选联系人创建任意多个群组。
 3. **「添加联系人」**：手动粘贴/导入对方的公钥，或者连上经典中继后「按指纹查找」添加好友。
 4. **「经典中继」状态条**：点击打开经典中继服务器设置（输入自建中继地址并连接/断开）。
+
+### 手机端与网页端返回键说明（`v26.12.20`）
+在 Android、鸿蒙和 Web/PWA 环境下，按系统返回键/侧滑返回会按层级逐层退回，**不会再直接退到桌面**：
+- 顺序：`全屏看图 / 弹窗` → `详情抽屉` → `聊天 / 设置 / 等待页` → `清空侧栏搜索`；
+- 退回到主列表（根页）后，再按一次返回会提示 **「再按一次返回桌面」**，2 秒内再按一次才会退出到桌面。
 
 ---
 

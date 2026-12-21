@@ -4,6 +4,23 @@
 
 ---
 
+## 零、原生端纯 Rust 私钥隔离（`v26.12.20` 架构升级）
+
+从 `v26.12.20` 起，桌面端（Windows / macOS / Linux）与移动端（Android / iOS）原生客户端把全部核心密码学迁入了独立的纯 Rust 核心库 **`pigeon-core`**：
+
+```mermaid
+flowchart LR
+  JS["前端界面层 (WebView / React)<br/>只负责显示与按钮交互"] <-->|"仅传递句柄、密文和公开指纹<br/>永不传递裸私钥"| Rust["Rust 底层保险箱 (pigeon-core + Tauri 2)<br/>OpenPGP 私钥 / PQ 密钥环 / 本地数据密钥<br/>全生命周期驻留 Rust 内存"]
+  Rust <-->|"PGP 与 PQ 分列独立 AAD 认证封装<br/>.vault_seal.key"| Disk["本机 SQLite 与 PGA2 密文附件"]
+```
+
+用大白话来说：
+- **前端永远摸不到明文私钥**：界面层只向 Rust 发送“请帮我签这个名”“请帮我解这条消息”的指令，私钥本体始终锁在 Rust 内存里，锁屏时立即覆零释放。
+- **落盘双重认证防篡改**：本机数据库里的私钥与抗量子密钥环都由 `.vault_seal.key` 分列认证封装（`pigeon/native-pgp-seal/v1` 与 `pigeon/native-pq-seal/v1` 严格隔离），硬盘文件若被改动会被立刻识别并拒收。
+- **Web / PWA / 鸿蒙完全互通**：浏览器版使用同一套密码协议与跨语言黄金向量校验，确保 6 端互通无障碍。
+
+---
+
 ## 一、锁屏门禁与自动锁定
 
 每次打开密鸽，你会先看到 **「密鸽已锁定」** 门禁页面：
