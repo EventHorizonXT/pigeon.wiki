@@ -13,5 +13,5 @@
 
 ### 快捷入口
 
-- [下载全平台客户端（v26.12.23）](https://github.com/EventHorizonXT/pigeon/releases/latest)
+- [下载全平台客户端（v26.12.24）](https://github.com/EventHorizonXT/pigeon/releases/latest)
 - [项目主页与一键部署](https://github.com/EventHorizonXT/pigeon)
