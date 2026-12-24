@@ -4,19 +4,25 @@
 
 ---
 
-## 零、原生端纯 Rust 私钥隔离（`v26.12.20` 架构升级）
+## 零、原生端纯 Rust 私钥隔离、RAM 密封与硬件/系统密钥库托管（`v26.12.27-fix1` 架构升级）
 
-从 `v26.12.20` 起，桌面端（Windows / macOS / Linux）与移动端（Android / iOS）原生客户端把全部核心密码学迁入了独立的纯 Rust 核心库 **`pigeon-core`**：
+桌面端（Windows / macOS / Linux）与移动端（Android / iOS）原生客户端把全部核心密码学迁入了独立的纯 Rust 核心库 **`pigeon-core`**，并在 `v26.12.27-fix1` 完成三层纵深加固：
 
 ```mermaid
 flowchart LR
-  JS["前端界面层 (WebView / React)<br/>只负责显示与按钮交互"] <-->|"仅传递句柄、密文和公开指纹<br/>永不传递裸私钥"| Rust["Rust 底层保险箱 (pigeon-core + Tauri 2)<br/>OpenPGP 私钥 / PQ 密钥环 / 本地数据密钥<br/>全生命周期驻留 Rust 内存"]
-  Rust <-->|"PGP 与 PQ 分列独立 AAD 认证封装<br/>.vault_seal.key"| Disk["本机 SQLite 与 PGA2 密文附件"]
+  JS["前端界面层 (WebView / React)<br/>只负责显示与按钮交互"] <-->|"仅传递句柄、密文和公开指纹<br/>永不传递裸私钥"| Rust["Rust 底层保险箱 (pigeon-core + Tauri 2)<br/>OpenPGP 私钥 / PQ 密钥环 / 本地数据密钥<br/>全生命周期驻留 RAM 密封与锁页内存"]
+  Rust <-->|"PGP 与 PQ 分列独立 AAD 认证封装<br/>由硬件/系统密钥库托管封装密钥"| Disk["本机隔离身份目录 SQLite 与 PGA2 密文附件"]
 ```
 
 用大白话来说：
-- **前端永远摸不到明文私钥**：界面层只向 Rust 发送“请帮我签这个名”“请帮我解这条消息”的指令，私钥本体始终锁在 Rust 内存里，锁屏时立即覆零释放。
-- **落盘双重认证防篡改**：本机数据库里的私钥与抗量子密钥环都由 `.vault_seal.key` 分列认证封装（`pigeon/native-pgp-seal/v1` 与 `pigeon/native-pq-seal/v1` 严格隔离），硬盘文件若被改动会被立刻识别并拒收。
+- **前端永远摸不到明文私钥，且 Rust 内存防转储**：界面层只向 Rust 发送签名/解密句柄指令；Rust 底层对运行中密钥实施随机掩码 RAM 密封、`mlock` 内存锁页并禁用进程核心转储，锁屏或切换身份时立即覆零释放。
+- **全平台硬件/系统密钥库托管（原子替换旧 `.vault_seal.key`）**：
+  - **macOS / iOS**：存入 Apple Keychain（`WhenUnlockedThisDeviceOnly`，不同步 iCloud；iOS 同步为本地数据库与附件开启 `NSFileProtectionComplete`）；
+  - **Android**：使用 Android Keystore AES-256-GCM 硬件密钥（优先 StrongBox、自动回退 TEE），并在 manifest 强制关闭 `allowBackup` 与云/设备迁移提取；
+  - **Windows**：通过 Windows DPAPI（`CryptProtectData` + 档案独立熵）绑定当前用户账号封装；
+  - **Linux**：接入系统 Secret Service（D-Bus 密钥环）；在无守护进程环境下诚实回退 `0600` 权限文件并在设置页显式提示当前态势。
+  - 旧版 `.vault_seal.key` 会在解锁时自动迁移至系统密钥库，经回读逐字节核对一致后再覆写清理旧明文文件，保证零丢数。
+- **Argon2id 抗暴力破解与多身份物理沙箱**：新创建/改密的主口令验证器与完整加密备份升级至 Argon2id（同时 100% 向后兼容旧版 v1 备份与数据）；多身份档案拥有完全独立的物理数据目录与密钥库槽位，彼此零共享。
 - **Web / PWA / 鸿蒙完全互通**：浏览器版使用同一套密码协议与跨语言黄金向量校验，确保 6 端互通无障碍。
 
 ---
