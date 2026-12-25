@@ -88,7 +88,7 @@ mindmap
       完整加密备份 .pigeon.json（Argon2id）
     送信方式与唤醒
       Cloudflare Workers 私人中继（推荐默认，多群承载）
-      离线二维码一键配网（可选 BundleV2 摘要防掉包）
+      离线二维码一键配网（可选长期身份防篡改摘要 bh）
       同身份多端实时同步 & 6 位验证码加密历史迁移
       零明文离线唤醒（Bark / ntfy / UnifiedPush / Webhook）
       独立单房间（进阶高隔离 / 管理员审批群）
