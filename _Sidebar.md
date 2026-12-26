@@ -13,7 +13,7 @@
 
 ### 快捷入口
 
-- [下载全平台客户端（v26.12.27-fix2）](https://github.com/EventHorizonXT/pigeon/releases/latest)
+- [下载全平台客户端（v26.12.27-fix3）](https://github.com/EventHorizonXT/pigeon/releases/latest)
 - [项目主页与一键部署](https://github.com/EventHorizonXT/pigeon)
 - [威胁模型与安全边界（THREAT_MODEL）](https://github.com/EventHorizonXT/pigeon/blob/main/THREAT_MODEL.md)
 - [安全策略与漏洞披露（SECURITY）](https://github.com/EventHorizonXT/pigeon/blob/main/SECURITY.md)
